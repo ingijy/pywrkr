@@ -461,6 +461,13 @@ def load_results(path: str) -> dict:
         data: Any = json.load(handle)
     if not isinstance(data, dict):
         raise ValueError(f"{path}: expected a JSON object, got {type(data).__name__}")
+    config = data.get("config")
+    if isinstance(config, dict) and config.get("mode") == "autofind":
+        raise ValueError(
+            f"{path}: is a --autofind result; summary does not yet render ramp-step reports. "
+            "Use the terminal AUTOFIND RESULTS table, or run a normal benchmark at the "
+            "chosen user count to create a single-run summary."
+        )
     malformed = malformed_result_field(data)
     if malformed is not None:
         raise ValueError(f"{path}: has a malformed {malformed!r}")
