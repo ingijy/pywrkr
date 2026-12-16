@@ -473,6 +473,21 @@ class TestLoading(unittest.TestCase):
         self.assertAlmostEqual(merged["requests_per_sec"], 1500.0)
 
 
+    def test_autofind_result_is_named_for_current_and_baseline_files(self):
+        document = {
+            "schema_version": 1,
+            "config": {"mode": "autofind"},
+            "max_sustainable_users": 8,
+            "steps": [{"users": 4, "rps": 100.0, "p95": 0.02}],
+        }
+        path = write_json(document)
+        self.addCleanup(os.unlink, path)
+        for load in (load_results, lambda item: load_baseline(item)[0]):
+            with self.subTest(loader=load), self.assertRaises(ResultsError) as ctx:
+                load(path)
+            self.assertIn("is a --autofind result", str(ctx.exception))
+
+
 MULTI_URL = {
     "mode": "multi_url",
     "interrupted": False,
