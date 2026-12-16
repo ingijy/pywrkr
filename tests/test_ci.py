@@ -502,6 +502,19 @@ class TestSummaryCommand(unittest.TestCase):
                 return exc.code, err.getvalue()
         return 0, err.getvalue()
 
+    def test_autofind_json_is_refused_instead_of_rendering_empty_metrics(self):
+        with open(self.results, "w", encoding="utf-8") as handle:
+            json.dump({
+                "schema_version": 1,
+                "config": {"mode": "autofind", "connections": 10},
+                "max_sustainable_users": 8,
+                "steps": [{"users": 4, "rps": 100.0, "p95": 0.02}],
+            }, handle)
+        code, err = self._exit_of()
+        self.assertEqual(code, 64)
+        self.assertIn("is a --autofind result", err)
+        self.assertIn("AUTOFIND RESULTS", err)
+
     def test_a_url_file_result_is_summarised_without_a_baseline(self):
         self._write_multi()
         self.assertEqual(self._exit_of()[0], 0)
