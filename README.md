@@ -563,6 +563,11 @@ followed by the legacy top-level `max_error_rate`, `max_p95` and `step_duration`
 `max_sustainable_users` and the `steps` list. The example shows the new keys with the
 existing ones abridged.
 
+An autofind file is a ramp/step report, not a single-run result. `compare`, `--baseline` and
+`summary` refuse it with exit `64` rather than interpreting its missing aggregate metrics as an
+empty run. Use the terminal `AUTOFIND RESULTS` table, or run a normal benchmark at the chosen
+user count to create a single-run JSON file for comparison and CI summaries.
+
 A `--url-file` run writes `"mode": "multi_url"` with one entry per endpoint in `endpoints`. Each
 entry has the full single-run shape, including the `connections` (or `-u` users) and the `config`
 block it ran with. The top level carries the shared `config` (without `url` and `url_host`, which
