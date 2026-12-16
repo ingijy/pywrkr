@@ -458,6 +458,12 @@ def _read_one(path: str, glob_spec: "str | None" = None) -> dict:
             f"take a single-run file. Extract one endpoint, e.g. jq '.endpoints[0]' {path}, "
             "or use it as --baseline of a --url-file run"
         )
+    config = data.get("config")
+    if isinstance(config, dict) and config.get("mode") == "autofind":
+        raise ResultsError(
+            f"{path}: is a --autofind result; compare and --baseline take a single-run file. "
+            "Run a normal benchmark at the chosen user count to create a comparable result."
+        )
     if "total_requests" not in data:
         raise ResultsError(
             f"{path}: does not look like pywrkr --json output (no 'total_requests' key)"
